@@ -1,0 +1,6 @@
+{
+  "name": "dsh-streamer-mode-bench",
+  "private": true,
+  "type": "commonjs",
+  "description": "Synthetic-only Rust vs JS incremental byte-diff benchmark for DSH Streamer Mode 2.5 (not shipped)"
+}

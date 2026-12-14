@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.tgz
+VerifyViewer.exe
+target/
+node_modules/
+.venv/

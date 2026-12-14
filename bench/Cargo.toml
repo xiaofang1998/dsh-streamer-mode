@@ -1,0 +1,17 @@
+[package]
+name = "diff-core-bench"
+version = "2.5.0-bench"
+edition = "2021"
+description = "Synthetic-only Rust vs JS incremental byte-diff benchmark for DSH Streamer Mode 2.5"
+publish = false
+
+[[bin]]
+name = "diff_core"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
