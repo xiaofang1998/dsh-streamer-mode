@@ -2,7 +2,9 @@
 
 A read-only audience window for DeepSeek Harness on Windows. Mirror a coding session, freeze a slide or mask sensitive text while you keep working.
 
-**兼容范围**：插件 v2.2.0，验证基线为 DeepSeek Harness Desktop **0.2.2-rc.5**、Windows x64、Microsoft Edge WebView2 Runtime。其他 DSH 版本未验证。不支持 macOS、Linux、TUI 和远程宿主。
+**测试分支 v2.2.1-rc.1** 适配 DSH Desktop 0.3.0-rc.2，保留 0.2.2-rc.5 兼容声明。需要 Windows x64 和 Microsoft Edge WebView2 Runtime。未验证其他版本。
+
+新版嵌入会话跟随右侧面板的隐藏设置，不参与主会话切换判断。用 Python 安装 Playwright 和 Chromium 后运行 `python tests/desktop.py`，也可以用 `CHROME_PATH` 指定浏览器。
 
 ## 安装
 

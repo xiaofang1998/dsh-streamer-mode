@@ -4,7 +4,7 @@ window.__ModuleLoader__.load({
     const controls = [
       ['sidebar','左侧会话和工作区',true,'[data-slot="sidebar"],[data-sidebar-scrollport],[data-sidebar-mask]'],
       ['title','顶部标题和标签',true,'[data-conversation-tabs],[data-conversation-header-leading],[data-slot="conversation.header"],[data-conversation-header-corner],header[data-window-drag]'],
-      ['right','右侧文件和终端',true,'[data-rightbar-col],[data-slot="rightbar"],[data-sidebar-right-panel]'],
+      ['right','右侧文件和终端',true,'[data-conversation-variant="embedded"],[data-rightbar-col],[data-slot="rightbar"],[data-sidebar-right-panel]'],
       ['draft','输入框和草稿',true,'[data-conversation-region="composer"],[data-slot="conversation.composer"],[data-composer-seat],[data-composer-card],[data-composer-input]'],
       ['question','我发出的消息',false,'[data-chat-flow-kind="user"],[data-chat-flow-kind="input-message"],[data-chat-flow-kind="steering"],[data-message-bubble],[data-pending-steering],[data-submission-echo]'],
       ['reason','思考过程',true,'[data-variant="think"],[data-chat-group-part="reasoning"]'],
@@ -217,7 +217,7 @@ window.__ModuleLoader__.load({
       function currentSession() {
         const root=document.getElementById('root') || document.getElementById('app') || document
         const candidates=[...root.querySelectorAll('[data-conversation-session]')].filter(el=>
-          !el.closest('[hidden],[inert],[aria-hidden="true"],[data-rightbar-col],[data-slot="sidebar"]') &&
+          !el.closest('[hidden],[inert],[aria-hidden="true"],[data-rightbar-col],[data-slot="sidebar"],[data-conversation-variant="embedded"]') &&
           el.checkVisibility({visibilityProperty:true})
         )
         const main=candidates.filter(el=>el.matches('[data-conversation-content]'))
