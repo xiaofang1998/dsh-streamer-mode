@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>DSH Streamer Mode 合成演示页面</title>
+<style>
+  :root { --ink:#1f2328; --muted:#68707c; --line:#e7e9ef; --soft:#f5f7fa; --accent:#3463df; --tint:#eaf0ff; }
+  * { box-sizing: border-box; }
+  html, body, #root { height:100%; margin:0; }
+  body { font:15px/1.65 "Microsoft YaHei UI", "Segoe UI", sans-serif; color:var(--ink); background:#fff; }
+  .app-frame { display:grid; grid-template-columns:216px minmax(0,1fr) 250px; height:100vh; min-height:0; overflow:hidden; }
+  .sidebar-col { border-right:1px solid var(--line); background:#f8f9fb; }
+  [data-slot="sidebar"] { padding:14px 12px; height:100%; overflow:hidden; }
+  .brand { display:flex; align-items:center; gap:8px; font-weight:700; font-size:14px; padding:6px 8px 14px; }
+  .brand i { display:inline-grid; place-items:center; width:24px; height:24px; border-radius:7px; background:var(--accent); color:#fff; font-style:normal; font-size:13px; }
+  .newchat { display:block; width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:9px; background:#fff; color:var(--ink); font:inherit; text-align:left; margin-bottom:14px; }
+  .side-label { font-size:12px; color:var(--muted); padding:9px 8px 4px; }
+  .side-item { padding:7px 9px; border-radius:8px; font-size:13px; margin:1px 0; }
+  .side-item.active { background:var(--tint); color:#264bb9; font-weight:600; }
+  .side-item small { display:block; font-weight:400; color:var(--muted); font-size:11px; }
+  .center-col { min-width:0; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+  [data-slot="main"] { min-height:0; flex:1; display:flex; flex-direction:column; }
+  [data-slot-children="main"] { display:flex; flex-direction:column; min-height:0; flex:1; }
+  main[data-conversation-content] { display:flex; flex-direction:column; flex:1; min-height:0; }
+  header[data-window-drag] { display:flex; align-items:center; gap:14px; height:46px; padding:0 22px; border-bottom:1px solid var(--line); flex:none; }
+  [data-conversation-header-leading] { font-weight:650; white-space:nowrap; }
+  [data-conversation-tabs] { display:flex; gap:14px; font-size:13px; color:var(--muted); }
+  [data-conversation-tabs] b { color:var(--ink); border-bottom:2px solid var(--accent); padding:12px 0 10px; display:inline-block; }
+  [data-conversation-scroll] { flex:1; overflow:auto; }
+  [data-chat-flow] { max-width:720px; margin:0 auto; padding:22px 24px 40px; }
+  .msg-user { display:flex; justify-content:flex-end; margin:0 0 18px; }
+  .msg-user [data-message-bubble] { background:#eef1f6; border-radius:16px 16px 4px 16px; padding:9px 14px; max-width:76%; font-size:14px; }
+  .assistant-step { font-size:14.5px; }
+  .assistant-step h3 { font-size:17px; margin:4px 0 8px; }
+  .assistant-step p { margin:7px 0; }
+  .assistant-step ul { margin:7px 0; padding-left:22px; }
+  .assistant-step li { margin:3px 0; }
+  pre[data-code-block] { background:#f6f8fc; border:1px solid #e3e8f3; border-radius:12px; padding:14px 16px; margin:12px 0; overflow:hidden; font:13px/1.75 Consolas, "Cascadia Code", monospace; white-space:pre; }
+  pre .k { color:#8250df; } pre .s { color:#0a7a52; } pre .c { color:#68707c; }
+  .fold-note { color:var(--muted); font-size:12.5px; margin:4px 0 14px; }
+  .tool-call { display:none; }
+  [data-variant="think"] { display:none; }
+  .chat-sep { height:1px; background:var(--line); margin:18px 0; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  .chip { border:1px solid var(--line); border-radius:999px; padding:3px 9px; font-size:12px; color:var(--muted); }
+  [data-composer-seat] { padding:8px 24px 20px; flex:none; }
+  [data-composer-card] { max-width:720px; margin:0 auto; border:1px solid #d9deea; border-radius:14px; padding:10px 12px 8px; box-shadow:0 2px 10px #15204510; }
+  [data-composer-input] { min-height:21px; font-size:14px; color:#4e5663; outline:none; }
+  .composer-row { display:flex; justify-content:space-between; align-items:center; margin-top:5px; }
+  .composer-row small { color:var(--muted); font-size:11.5px; }
+  .send { width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff; display:grid; place-items:center; font-size:14px; }
+  .rightbar { border-left:1px solid var(--line); background:#fafbfd; padding:15px 14px; }
+  .rightbar h4 { margin:0 0 10px; font-size:12.5px; color:var(--muted); font-weight:600; }
+  .file { font:12.5px/1.9 Consolas, monospace; color:#4a5361; padding:1px 5px; border-radius:4px; }
+  .file.on { background:var(--tint); color:#264bb9; }
+  .terminal { margin-top:18px; border:1px solid var(--line); border-radius:9px; background:#171b23; color:#c8d0dd; font:11.5px/1.7 Consolas, monospace; padding:10px 11px; white-space:pre-wrap; }
+  .toast { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:#1f2328; color:#fff; font-size:12.5px; padding:7px 14px; border-radius:999px; display:none; }
+  @media (max-width: 760px) { .rightbar { display:none; } .app-frame { grid-template-columns:180px minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<div id="root"><div data-slot="root">
+  <div class="app-frame">
+    <div class="sidebar-col"><div data-slot="sidebar" data-sidebar-scrollport>
+      <div class="brand"><i>D</i>DeepSeek Harness</div>
+      <button class="newchat">＋ 新建会话</button>
+      <div class="side-label">工作区</div>
+      <div class="side-item">本地书架项目<small>3 个会话</small></div>
+      <div class="side-label">最近会话</div>
+      <div class="side-item active">首页加载优化<small>刚刚</small></div>
+      <div class="side-item">封面图按需加载</div>
+      <div class="side-item">长列表滚动性能</div>
+      <div class="side-item">暗色主题回归</div>
+      <div class="side-label">其他</div>
+      <div class="side-item">整理发布说明</div>
+      <div class="side-item">周会演示脚本</div>
+    </div></div>
+    <div class="center-col"><div data-slot="main"><div data-slot-children="main">
+      <main data-conversation-content data-conversation-session="demo-main">
+        <header data-window-drag>
+          <div data-conversation-header-leading>首页加载优化</div>
+          <div data-conversation-tabs><b>对话</b><span>变更 3</span><span>预览</span></div>
+          <span style="margin-left:auto;color:#9aa1ad;font-size:18px">⋯</span>
+        </header>
+        <div data-conversation-scroll id="mainScroll">
+          <article data-chat-flow>
+            <div class="msg-user" data-chat-flow-kind="user"><div data-message-bubble>首页的封面图有点慢，可以改成按需加载吗？</div></div>
+            <div class="assistant-step" data-chat-flow-kind="assistant-step">
+              <h3>封面图改成按需加载</h3>
+              <p>第一屏保留立即加载，其余封面图等滚动到附近再请求。图片补上固定宽高，加载完成后布局不会跳动。</p>
+              <pre data-code-block><span class="k">const</span> cover = {
+  loading: page &gt; 0 ? <span class="s">'lazy'</span> : <span class="s">'eager'</span>,
+  decoding: <span class="s">'async'</span>,
+  width: <span class="s">640</span>,
+  height: <span class="s">360</span>,
+}</pre>
+              <ul>
+                <li>首屏保留 eager，避免影响首屏体验。</li>
+                <li>其余图片滚动到附近再请求。</li>
+                <li>补齐 width 和 height，减少布局偏移。</li>
+              </ul>
+              <div class="chips"><span class="chip">src/home.tsx</span><span class="chip">2 个文件</span><span class="chip">3 项检查通过</span></div>
+            </div>
+            <div data-chat-flow-kind="tool-call" data-tool="shell">读取 src/home.tsx · 运行 npm test</div>
+            <div class="chat-sep"></div>
+            <div class="msg-user" data-chat-flow-kind="user"><div data-message-bubble>再看一下长列表的滚动性能。</div></div>
+            <div class="assistant-step" data-chat-flow-kind="assistant-step">
+              <h3>长列表改成虚拟滚动</h3>
+              <p>只渲染可见的 8 行，滚动到附近时再补齐。实测从 420 个节点降到 64 个，滚动保持稳定。</p>
+              <ul>
+                <li>滚动容器保留原来的锚点。</li>
+                <li>列表项高度固定，方便快速定位。</li>
+              </ul>
+              <p>预览发给 demo@example.com，截图保存在 C:\Demo\Shelf\shots</p>
+            </div>
+            <div data-chat-flow-kind="tool-call" data-tool="shell">运行 npm run test:scroll</div>
+            <div class="assistant-step" data-chat-flow-kind="assistant-step">
+              <p>滚动测试通过。需要我把这两处改动整理成周会的说明页吗？</p>
+            </div>
+          </article>
+        </div>
+        <div data-composer-seat data-conversation-region="composer">
+          <div data-composer-card>
+            <div data-composer-input contenteditable="true" role="textbox">帮我把改动整理成周会说明</div>
+            <div class="composer-row"><small>Enter 发送 · Shift + Enter 换行</small><span class="send">↑</span></div>
+          </div>
+        </div>
+      </main>
+    </div></div></div>
+    <div class="rightbar" data-rightbar-col><div data-slot="rightbar">
+      <h4>文件</h4>
+      <div class="file on">src/home.tsx</div>
+      <div class="file">src/list-view.tsx</div>
+      <div class="file">src/cover.css</div>
+      <div class="file">tests/scroll.test.ts</div>
+      <div class="terminal">$ npm test
+PASS  scroll
+PASS  cover
+3 passed · 0 failed</div>
+    </div></div>
+  </div>
+</div></div>
+</body>
+</html>

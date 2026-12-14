@@ -1,9 +1,15 @@
 import os
+import sys
 from pathlib import Path
-from playwright.sync_api import sync_playwright, expect
+
+from playwright.sync_api import expect, sync_playwright
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from support import find_chrome  # noqa: E402
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=os.getenv('CHROME_PATH') or None)
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROME_PATH') or find_chrome())
     page = browser.new_page()
     page.set_default_timeout(3500)
     page.route('http://localhost/', lambda r: r.fulfill(body='<html></html>', content_type='text/html'))
@@ -15,10 +21,14 @@ with sync_playwright() as pw:
         </div></div></div>''')
     page.evaluate('''() => {
         window.framesSent = []
-        window.fetch = async (_, opts) => { framesSent.push(JSON.parse(opts.body)); return new Response('{}') }
+        window.fetch = async (_, opts) => {
+            const request = JSON.parse(opts.body)
+            framesSent.push(request)
+            return new Response(JSON.stringify({paused: request.action === 'pause', hotkey: true}), {status: 200, headers: {'content-type': 'application/json'}})
+        }
         window.__ModuleLoader__ = {load(m){m.factory().apply({effect(fn){window.disposeMirror = fn()}})}}
     }''')
-    page.add_script_tag(path=str(Path(__file__).resolve().parents[1] / 'client.js'))
+    page.add_script_tag(path=str(HERE.parent / 'client.js'))
     page.click('#open')
     page.click('#presetLive')
     page.click('#start')
