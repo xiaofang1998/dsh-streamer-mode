@@ -1,0 +1,44 @@
+{
+  "name": "@xiaofang1998/dsh-streamer-mode",
+  "version": "2.2.0",
+  "type": "module",
+  "license": "MIT",
+  "author": "xiaofang1998",
+  "repository": "github:xiaofang1998/dsh-streamer-mode",
+  "keywords": ["dsh-plugin", "deepseek-harness", "streamer-mode"],
+  "os": ["win32"],
+  "cpu": ["x64"],
+  "scripts": {"test":"node --check client.js && node --check index.js"},
+  "description": "主播模式 · 脱敏会话、折叠日志、独立观众窗口",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-chat"
+      ]
+    }
+  },
+  "files": [
+    "Viewer.exe",
+    "viewer.html",
+    "Viewer.cs",
+    "build.ps1",
+    "WebView2.LICENSE.txt",
+    "Microsoft.Web.WebView2.Core.dll",
+    "Microsoft.Web.WebView2.WinForms.dll",
+    "WebView2Loader.dll",
+    "index.js",
+    "client.js",
+    "icon.svg",
+    "cordis.patch.yml"
+  ]
+}

@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-viewer'; img-src data:; font-src data:; frame-src about:; base-uri 'none'; form-action 'none'">
+<style>
+body{margin:0;overflow:hidden;background:#161920;color:#e2e6ef;font:18px 'Microsoft YaHei UI',sans-serif}
+section{position:fixed;inset:0;display:grid;place-items:center}
+iframe{border:0;position:fixed;top:50%;left:50%;transform-origin:0 0;pointer-events:none;background:white}
+[hidden]{display:none!important}
+</style></head><body>
+<section>等待 DSH 画面</section><iframe sandbox="allow-same-origin" inert hidden></iframe>
+<script nonce="viewer">
+const surface=document.querySelector('iframe')
+const notice=document.querySelector('section')
+const doc=surface.contentDocument
+doc.open()
+doc.write('<!doctype html><html><head></head><body></body></html>')
+doc.close()
+const style=doc.createElement('style')
+const lock=doc.createElement('style')
+lock.textContent='*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;caret-color:transparent!important;pointer-events:none!important}html{overflow:hidden!important}'
+doc.head.append(style,lock)
+function fit(){
+  const scale=Math.min(innerWidth/surface.width,innerHeight/surface.height)
+  surface.style.transform='scale('+scale+') translate(-50%,-50%)'
+}
+addEventListener('resize',fit)
+function setAttributes(node,attrs){
+  for(const name of node.getAttributeNames())node.removeAttribute(name)
+  for(const [name,value] of attrs)node.setAttribute(name,value)
+}
+function cover(text){
+  surface.hidden=true
+  doc.body.replaceChildren()
+  notice.hidden=false
+  notice.textContent=text
+}
+function applyScrollOnly(updates){
+  const slots=new Map()
+  for(const el of doc.querySelectorAll('[data-dsh-scroll-slot]')){
+    const slot=el.getAttribute('data-dsh-scroll-slot')
+    if(/^\d+$/.test(slot))slots.set(Number(slot),el)
+  }
+  for(const update of updates){
+    if(!Array.isArray(update))continue
+    const [slot,left,top,tail]=update
+    const el=slots.get(Number(slot))
+    if(!el)continue
+    el.scrollLeft=Number(left)||0
+    el.scrollTop=tail ? el.scrollHeight : Number(top)||0
+  }
+}
+function render(data){
+  if(data.cover){ cover(data.cover);return }
+  if(Array.isArray(data.scrollOnly) && !data.markup){ applyScrollOnly(data.scrollOnly);return }
+  if(data.css!==undefined)style.textContent=data.css
+  surface.width=data.w
+  surface.height=data.h
+  setAttributes(doc.documentElement,data.htmlAttrs)
+  setAttributes(doc.body,data.bodyAttrs)
+  doc.body.inert=true
+  doc.body.innerHTML=data.markup
+  surface.hidden=false
+  notice.hidden=true
+  fit()
+  for(const el of doc.querySelectorAll('[data-dsh-mirror-scroll]')){
+    const [left,top,tail]=el.dataset.dshMirrorScroll.split(',').map(Number)
+    el.scrollLeft=left
+    el.scrollTop=tail ? el.scrollHeight : top
+  }
+}
+window.chrome.webview.addEventListener('message',({data})=>{
+  try { render(data);window.chrome.webview.postMessage('shown') }
+  catch {cover('画面已暂停');window.chrome.webview.postMessage('failed')}
+})
+</script></body></html>
