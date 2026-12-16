@@ -32,6 +32,8 @@ class Viewer25(BrowserCase):
         page = self.make_page("<!doctype html><html><body></body></html>", viewport)
         page.add_init_script(INIT)
         page.route("http://viewer.local/", lambda route: route.fulfill(body=VIEWER_HTML.read_text(encoding="utf-8"), content_type="text/html"))
+        # Allow slow Windows runners to start the renderer without relaxing action timeouts.
+        page.set_default_navigation_timeout(30000)
         page.goto("http://viewer.local/")
         return page
 
