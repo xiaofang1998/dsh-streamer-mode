@@ -2,6 +2,8 @@
 
 A read-only audience window for DeepSeek Harness. Keep working in the main window while the audience window mirrors the filtered session; freeze, cover, or add a spotlight and pen when you need them.
 
+Listed on [DSH Plugin Market](https://dsh-plugin.market/plugin/xiaofang1998/dsh-streamer-mode) (independent community registry).
+
 **2.5.0-rc.1 · `test` branch candidate**: targets DSH Desktop 0.3.0-rc.2 on Windows x64 with Microsoft Edge WebView2 Runtime. Synthetic-page and isolated-host automation passes; **the real DSH Desktop, OBS and meeting software have not been accepted yet**. See [Compatibility](docs/compatibility.en.md) and [Verification scope](docs/verification.md). 中文：[README.md](README.md).
 
 ![DSH Streamer Mode 2.5.0-rc.1 synthetic-data demo](docs/demo.gif)

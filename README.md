@@ -2,6 +2,8 @@
 
 DeepSeek Harness 的只读观众窗口。主窗口照常操作，观众窗口同步显示处理后的会话；需要时定格、遮屏，或者加上聚光灯和画笔。
 
+已收录到 [DSH Plugin Market](https://dsh-plugin.market/plugin/xiaofang1998/dsh-streamer-mode)（独立社区插件市场）。
+
 **2.5.0-rc.1 · `test` 分支候选**：目标 DSH Desktop 0.3.0-rc.2，Windows x64，需要 Microsoft Edge WebView2 Runtime。合成页面与隔离宿主的自动化已通过；**真实 DSH Desktop、OBS、会议软件尚未验收**。范围与证据见 [兼容性](docs/compatibility.md) 和 [验证范围](docs/verification.md)。English: [README.en.md](README.en.md)。
 
 ![DSH 主播模式 2.5.0-rc.1 合成数据演示](docs/demo.gif)
