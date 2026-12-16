@@ -26,14 +26,16 @@ app.whenReady().then(async () => {
     guest.style.cssText="width:320px;height:200px"
     guest.addEventListener("dom-ready",()=>resolve(true))
     guest.src="data:text/html,<body style=background:lime>"
-    document.querySelector("[data-rightbar-col]").append(guest)
+    const rail=document.querySelector("[data-rightbar-col]")
+    rail.innerHTML='<section hidden><webview data-sidebar-browser-frame></webview></section><section aria-busy="true"><div></div><div>正在打开…</div></section>'
+    rail.querySelector("[aria-busy] div").append(guest)
   })`)
   await run(fs.readFileSync(path.resolve(__dirname,"../client.js"),"utf8"))
   await run(`{const ui=document.querySelector("[data-streamer-control]").shadowRoot
     for(const id of ["open","right","shareBrowser","start"])ui.getElementById(id).click()
   }`)
   for(const green of [true,false]){
-    if(!green)await run(`document.querySelector("webview").loadURL("data:text/html,<body style=background:red>")`)
+    if(!green)await run(`document.querySelector("[aria-busy] webview").loadURL("data:text/html,<body style=background:red>")`)
     const snapshot=await run(`new Promise(resolve=>{
       const timer=setInterval(()=>{
         const frame=framesSent.shift()
@@ -41,7 +43,7 @@ app.whenReady().then(async () => {
         clearInterval(timer);resolve(frame)
       },50)
     })`)
-    assert.doesNotMatch(snapshot.markup,/<webview|data:text/)
+    assert.doesNotMatch(snapshot.markup,/<webview|data:text|正在打开/)
     const pixel=await viewer.webContents.executeJavaScript(`(async()=>{
       receive(${JSON.stringify(snapshot)})
       const img=document.querySelector("#screen").contentDocument.querySelector("[data-dsh-browser-preview]")

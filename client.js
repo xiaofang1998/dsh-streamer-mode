@@ -116,13 +116,16 @@ window.__ModuleLoader__.load({
       for (let i=0;i<clones.length;i++) {
         const el=clones[i], source=originals[i]
         if(!el.isConnected) continue
-        if(source===browser?.element && !options.right && source===visibleBrowser()){
+        if(options.shareBrowser && !options.right && source.matches(browserSelector) && source===visibleBrowser()){
+          const shot=source===browser?.element ? browser : null
+          const viewport=el.parentElement
+          if(viewport.parentElement?.hasAttribute('aria-busy') && viewport.nextElementSibling?.localName==='div')viewport.nextElementSibling.remove()
           // Only inert pixels or plain text enter the viewer, never guest attributes or URLs.
-          const preview=fragment.createElement(browser.src?'img':'div')
-          preview.dataset.dshBrowserPreview=''
+          const preview=fragment.createElement(shot?.src?'img':'div')
+          if(shot)preview.dataset.dshBrowserPreview=''
           preview.style.cssText='display:block;width:100%;height:100%;object-fit:contain;white-space:pre-wrap;overflow:hidden;overflow-wrap:anywhere'
-          if(browser.src)preview.src=browser.src
-          else preview.textContent=browser.text
+          if(shot?.src)preview.src=shot.src
+          else preview.textContent=shot?.text ?? '正在同步网页…'
           el.replaceWith(preview)
           continue
         }
@@ -777,7 +780,7 @@ window.__ModuleLoader__.load({
           dirty=false;moved.clear()
           const started=performance.now()
           const slots=new WeakMap()
-          const frame=capture(flags,currentWords(),slots,browserFrame)
+          const frame=capture({...flags,shareBrowser:get('shareBrowser').checked},currentWords(),slots,browserFrame)
           s.slots=slots
           const elapsed=performance.now()-started
           nextFull=performance.now()+Math.min(160,Math.max(22,elapsed*3))
