@@ -98,7 +98,9 @@ If any step fails, [roll back](rollback.en.md) to the previous version.
 ## Known limits
 
 - Rules do not recognise text inside images; values that have not been fully emitted can leak. Check the audience window before sharing.
-- External previews, native menus, video, canvas, overlays and cross-origin iframes are not copied; terminals drawn on canvas are not shown either.
+**Right-side browser:** Clear 右侧文件和终端, then enable 同步右侧网页（仅本次） for this session. Desktop checks the visible page every 250 ms and sends changed snapshots. Text in screenshots is not redacted. Web mode mirrors same-origin text only.
+
+- other external previews, native menus, video, canvas, overlays and cross-origin iframes are not copied; terminals drawn on canvas are not shown either.
 - Hiding regions reflows text; toggling hidden options may shift the picture.
 - Switch protection depends on the DSH session marker. When the panel says the session is unrecognised, cover before switching.
 - The audience window is not topmost and does not steal focus; put it on the second display.

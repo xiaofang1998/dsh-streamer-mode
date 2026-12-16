@@ -140,7 +140,9 @@ The read-only window shows a copy of the session UI. Hidden options never change
 
 By default the sidebars, title, draft, images/attachments, reasoning and tool logs are hidden, and common sensitive fields (emails, phones, IPs, URLs, local paths, tokens) are replaced. Your own questions and code blocks are visible by default. Mask words use comma/enumeration-comma separators and live only in memory, like temporary hidden words; editing them covers first.
 
-**Not copied**: external previews, native menus, video, canvas, overlays; terminals rendered on canvas are not shown either. Hiding regions reflows text. Rules do not read text in images and can miss values that were not fully emitted; the hit counter is only the replacement count for the current capture, not a guarantee. Check the audience window before sharing.
+**Right-side browser:** Clear 右侧文件和终端, then enable 同步右侧网页（仅本次） for this session. Desktop checks the visible page every 250 ms and sends changed snapshots. Text in screenshots is not redacted. Web mode mirrors same-origin text only.
+
+**Not copied**: other external previews, native menus, video, canvas, overlays; terminals rendered on canvas are not shown either. Hiding regions reflows text. Rules do not read text in images and can miss values that were not fully emitted; the hit counter is only the replacement count for the current capture, not a guarantee. Check the audience window before sharing.
 
 When browser local storage cannot be written, 2.5.0 warns instead of silently falling back (next section).
 
