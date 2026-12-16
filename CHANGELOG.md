@@ -2,6 +2,11 @@
 
 DSH Streamer Mode（`@xiaofang1998/dsh-streamer-mode`）的版本变更。日期按 Asia/Shanghai。仓库的历史从 `2.2.0` 起才可追溯；更早版本的变更摘要没有纳入。
 
+## 未发布 · test — 2026-12-16
+
+- 修复观众窗口右侧网页空白或停在「正在打开…」的问题，跳转后同步更新可见网页。
+- 新增「同步右侧网页（仅本次）」，默认关闭。网页截图不做文字脱敏。
+
 ## 2.5.0-rc.1 — 2026-12-14
 
 **状态**：`test` 分支候选，目标 DSH Desktop 0.3.0-rc.2（Windows x64）。合成页面与隔离宿主测试通过；真实 DSH Desktop、OBS、会议软件尚未验收。见 [兼容性](docs/compatibility.md) · [验证范围](docs/verification.md)。

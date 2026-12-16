@@ -12,7 +12,7 @@ python tests/run_all.py
 `run_all.py` 依次执行：
 
 1. `node --check client.js`、`node --check index.js`
-2. Python 浏览器套件（45 条，见下）
+2. Python 浏览器套件（47 条，见下）
 3. Node 宿主协议套件（9 条，`node --test tests/test_host_protocol.mjs`）
 4. 原 `tests/desktop.py` 冒烟用例
 
@@ -42,7 +42,9 @@ python tests/desktop.py                   # 原冒烟命令
 
 ## 覆盖表
 
-### 桌面兼容（`test_desktop_compat.py`，10 条）
+### 桌面兼容（`test_desktop_compat.py`，12 条）
+
+新增网页授权、迟到截图丢弃与同源文字脱敏测试。另可运行 `electron tests/browser_preview.cjs` 检查加载遮罩和导航前后的观众端像素。
 
 | 场景 | 用例 | 主要断言 |
 | --- | --- | --- |
