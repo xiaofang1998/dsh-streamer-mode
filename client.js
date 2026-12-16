@@ -13,7 +13,29 @@ window.__ModuleLoader__.load({
       ['media','图片和附件',true,'img,picture,[data-attachment],[data-message-attachments],[data-context-files],[data-slot="conversation.chat.message.images"]'],
       ['secrets','常见密钥、邮箱、手机和路径',true],
     ]
-    const forbidden = 'script,style,link,base,meta,iframe,object,embed,template,video,audio,canvas,foreignObject,animate,set,animateTransform,[data-shell-overlay],[data-shortcut-modal],[role="dialog"],[role="menu"],[role="tooltip"],[data-context-menu],[data-windows-menu],[type="password"],[type="hidden"]'
+    const forbidden = 'script,style,link,base,meta,iframe,webview,object,embed,template,video,audio,canvas,foreignObject,animate,set,animateTransform,[data-shell-overlay],[data-shortcut-modal],[role="dialog"],[role="menu"],[role="tooltip"],[data-context-menu],[data-windows-menu],[type="password"],[type="hidden"]'
+    const browserSelector = 'webview[data-sidebar-browser-frame],iframe[data-sidebar-browser-frame]'
+    function visibleBrowser() {
+      return Array.from(document.querySelectorAll(browserSelector)).find(el=>
+        el.closest(controls[2][3]) && !el.closest('[hidden],[aria-hidden="true"]') &&
+        el.checkVisibility({visibilityProperty:true,opacityProperty:true}) && el.clientWidth && el.clientHeight)
+    }
+    async function browserSnapshot(el) {
+      if(el.localName==='iframe'){
+        const body=el.contentDocument?.body
+        return {text:body ? body.innerText.slice(0,32000) : '跨域网页无法同步，请使用 DSH 桌面版。'}
+      }
+      const image=await el.capturePage()
+      const bitmap=new Image()
+      bitmap.src=image.toDataURL()
+      await bitmap.decode()
+      const scale=Math.min(1,1440/bitmap.naturalWidth,1440/bitmap.naturalHeight)
+      const canvas=document.createElement('canvas')
+      canvas.width=Math.round(bitmap.naturalWidth*scale)
+      canvas.height=Math.round(bitmap.naturalHeight*scale)
+      canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height)
+      return {src:canvas.toDataURL('image/webp',0.84)}
+    }
     const token = /(?:[\w.-]{0,64}(?:api[_-]?key|password|passwd|token|secret|authorization|cookie|access[_-]?key)|密码|密钥|令牌)["']?\s*[:=：]\s*[^\n]*|\b(?:bearer|basic)\s+\S+|\b(?:sk-|gh[pousr]_|github_pat_|xox[baprs]-|AKIA|eyJ)[\w.+/=~-]+|(?:[a-z][\w+.-]{1,20}:\/\/|www\.)[^\s<>]+|(?:[a-z]:[\\/]|\\\\|\/(?:Users|home|root|var|mnt|opt|tmp)\/|~\/)[^\n]*|[\w.+%-]{1,128}@[\w.-]+|\b(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?\b|(?:\+?86[- ]?)?1[3-9]\d[- ]?\d{4}[- ]?\d{4}|[a-z\d_+/=-]{28,}/gi
 
     function maskText(root, options, words) {
@@ -73,7 +95,7 @@ window.__ModuleLoader__.load({
         catch { return '' }
       }).join('\n').replace(/@import\s+[^;]+;/gi,'').replace(/url\((?!["']?(?:data:|#))[^)]*\)/gi,'none')
     }
-    function capture(options,words,slots) {
+    function capture(options,words,slots,browser) {
       const root = document.getElementById('root') || document.getElementById('app')
       if (!root || !root.querySelector('[data-chat-flow],[data-conversation-content],[data-slot="conversation.chat.flow"]') || root.querySelector('[data-global-panel]')) return {cover:'等待返回 DSH 会话',hits:0}
       const hidden = controls.filter(([id,,,selector])=>options[id] && selector).map(row=>row[3])
@@ -94,6 +116,16 @@ window.__ModuleLoader__.load({
       for (let i=0;i<clones.length;i++) {
         const el=clones[i], source=originals[i]
         if(!el.isConnected) continue
+        if(source===browser?.element && !options.right && source===visibleBrowser()){
+          // Only inert pixels or plain text enter the viewer, never guest attributes or URLs.
+          const preview=fragment.createElement(browser.src?'img':'div')
+          preview.dataset.dshBrowserPreview=''
+          preview.style.cssText='display:block;width:100%;height:100%;object-fit:contain;white-space:pre-wrap;overflow:hidden;overflow-wrap:anywhere'
+          if(browser.src)preview.src=browser.src
+          else preview.textContent=browser.text
+          el.replaceWith(preview)
+          continue
+        }
         if(omit.has(el)) {
           if (options.logs && el.matches(controls[6][3]) && !folded && !el.hasAttribute('data-turn-process-hidden')) {
             const note=fragment.createElement('div')
@@ -251,6 +283,8 @@ window.__ModuleLoader__.load({
         '<summary>在观众窗口隐藏</summary>',
         '<div class="buttonrow"><button id="reset" type="button">恢复默认</button></div>',
         '<div id="flags"></div>',
+        '<label><input type="checkbox" id="shareBrowser">同步右侧网页（仅本次）</label>',
+        '<small>先取消隐藏右侧文件和终端。网页截图会显示图片和敏感文字，无法自动脱敏。</small>',
         '<header><label for="words">额外隐藏的词</label><button id="reveal" type="button" aria-controls="words" aria-pressed="false" style="margin-left:auto;padding:2px 6px">显示</button></header>',
         '<input id="words" type="password" autocomplete="off" maxlength="320" placeholder="客户名、项目名，用逗号分隔">',
         '<small>屏蔽词只在本次使用，不保存到磁盘。选中文字后临时隐藏，刷新后清除。</small>',
@@ -450,6 +484,8 @@ window.__ModuleLoader__.load({
         }
       }
       function refresh() {
+        get('shareBrowser').disabled=flags.right
+        if(flags.right)get('shareBrowser').checked=false
         const previousFocus=ui.activeElement
         const state=session?.state || 'idle'
         const active=state==='live'||state==='paused'||state==='frozen'||state==='pausing'
@@ -502,7 +538,27 @@ window.__ModuleLoader__.load({
         host.dataset.delayDeferred=deferred?'true':'false'
         get('delayState').textContent='延迟队列 '+pending.length+'/'+MAX_DELAY_ITEMS+(deferred?' · 待入队 1':'')+(delaySec?' · 延迟 '+delaySec+' 秒':'')
       }
+      let browserFrame, browserRequest
+      async function pollBrowser() {
+        if(session?.state!=='live'||flags.right||!get('shareBrowser').checked||browserRequest)return
+        const element=visibleBrowser()
+        if(!element){
+          if(browserFrame){browserFrame=null;mark()}
+          return
+        }
+        const request=browserRequest={}
+        let snapshot
+        try {snapshot=await browserSnapshot(element)}
+        catch {snapshot={text:'网页暂时无法同步，正在重试…'}}
+        if(request!==browserRequest)return
+        browserRequest=null
+        if(element!==visibleBrowser()||session?.state!=='live')return
+        if(browserFrame?.element===element && browserFrame.src===snapshot.src && browserFrame.text===snapshot.text)return
+        browserFrame={element,...snapshot}
+        mark()
+      }
       function clearDelayState() {
+        browserFrame=browserRequest=null
         pending.length=0
         pendingChars=0
         deferred=null
@@ -721,7 +777,7 @@ window.__ModuleLoader__.load({
           dirty=false;moved.clear()
           const started=performance.now()
           const slots=new WeakMap()
-          const frame=capture(flags,currentWords(),slots)
+          const frame=capture(flags,currentWords(),slots,browserFrame)
           s.slots=slots
           const elapsed=performance.now()-started
           nextFull=performance.now()+Math.min(160,Math.max(22,elapsed*3))
@@ -846,6 +902,7 @@ window.__ModuleLoader__.load({
         mark();refresh();panel(false,true);sync()
       }
       function stop() {
+        get('shareBrowser').checked=false
         const s=session
         session=null
         clearDelayState()
@@ -1114,6 +1171,7 @@ window.__ModuleLoader__.load({
       get('presetLive').onclick=()=>applyPreset('live')
       get('presetReport').onclick=()=>applyPreset('report')
       get('reset').onclick=()=>{overrides={};applyPreset('original')}
+      get('shareBrowser').onchange=()=>optionsChanged(true)
       get('flags').onchange=e=>{
         const id=e.target.id
         if(!preferenceKeys.has(id))return
@@ -1176,10 +1234,12 @@ window.__ModuleLoader__.load({
         mark()
       })
       observer.observe(document.documentElement,{attributes:true,subtree:true,childList:true,characterData:true})
+      const browserTimer=setInterval(pollBrowser,250)
       const heart=setInterval(()=>{const s=session;if(s&&s.state!=='opening')requestStatusPoll()},2000)
       refresh()
       return ()=>{
         observer.disconnect();resize.disconnect();listeners.abort()
+        clearInterval(browserTimer)
         if(syncTimer){clearTimeout(syncTimer);syncTimer=null}
         clearInterval(heart);stop();host.remove()
       }

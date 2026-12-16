@@ -115,6 +115,50 @@ class CurrentDesktopCompat(BrowserCase):
         page.evaluate("window.__dispose()")
         self.assertEqual(page.locator("[data-streamer-control]").count(), 0)
 
+    def test_browser_preview_requires_opt_in_and_discards_late_pixels(self):
+        page, bridge = self.boot()
+        page.evaluate("""() => {
+          const guest = document.createElement("webview")
+          guest.dataset.sidebarBrowserFrame = "webview"
+          guest.style.cssText = "display:block;width:180px;height:100px"
+          guest.setAttribute("partition", "PRIVATE_GUEST")
+          guest.capturePage = () => new Promise(resolve => {
+            window.releaseImage = () => resolve(document.createElement("canvas"))
+          })
+          document.querySelector("[data-rightbar-col]").append(guest)
+        }""")
+        self.start_and_show(page, bridge)
+        self.open_panel(page)
+        expect(page.locator("#shareBrowser")).to_be_disabled()
+        self.toggle(page, bridge, "#right", False, absent=["<webview", "PRIVATE_GUEST"])
+        self.assertFalse(page.evaluate("!!window.releaseImage"))
+        page.check("#shareBrowser")
+        page.wait_for_function("!!window.releaseImage")
+        self.toggle(page, bridge, "#right", True)
+        page.evaluate("window.releaseImage()")
+        expect(page.locator("#shareBrowser")).not_to_be_checked()
+        self.toggle(page, bridge, "#right", False)
+        self.assertFalse(any("data-dsh-browser-preview" in m for m in self.show_texts(bridge)))
+
+    def test_browser_iframe_text_is_inert_masked_and_updated(self):
+        page, bridge = self.boot()
+        page.evaluate("""() => {
+          const frame = document.createElement("iframe")
+          frame.dataset.sidebarBrowserFrame = "iframe"
+          document.querySelector("[data-rightbar-col]").append(frame)
+          frame.contentDocument.body.innerHTML = "<b>WEB_FIRST demo@example.com</b><script>PRIVATE_SCRIPT</script>"
+        }""")
+        self.start_and_show(page, bridge)
+        self.open_panel(page)
+        self.toggle(page, bridge, "#right", False, absent=["WEB_FIRST"])
+        page.check("#shareBrowser")
+        request = bridge.wait_for("show", where=lambda r: "WEB_FIRST" in r["frame"].get("markup", ""))
+        for text in ("<iframe", "PRIVATE_SCRIPT", "demo@example.com"):
+            self.assertNotIn(text, request["frame"]["markup"])
+        page.evaluate('document.querySelector("iframe").contentDocument.body.textContent = "WEB_SECOND"')
+        bridge.wait_for("show", where=lambda r: "WEB_SECOND" in r["frame"].get("markup", ""))
+        self.toggle(page, bridge, "#shareBrowser", False, absent=["WEB_SECOND"])
+
     # ---- option toggles and custom words -----------------------------
     def test_hidden_option_toggles_and_custom_words(self):
         page, bridge = self.boot()
