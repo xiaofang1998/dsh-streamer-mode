@@ -21,6 +21,24 @@ class CurrentDesktopCompat(BrowserCase):
         self.addCleanup(self.assert_no_page_errors)
         return page, bridge
 
+    def test_drag_dock_and_restore(self):
+        page, _ = self.boot()
+        button = page.locator("#open")
+        box = button.bounding_box()
+        page.mouse.move(box["x"] + 12, box["y"] + 12)
+        page.mouse.down()
+        page.mouse.move(72, 62, steps=8)
+        page.mouse.up()
+        expect(page.locator("#panel")).to_be_hidden()
+        self.assertAlmostEqual(button.bounding_box()["x"], 60, delta=1)
+        button.click()
+        panel = page.locator("#panel").bounding_box()
+        self.assertGreater(panel["y"], 50)
+        self.assertLessEqual(panel["y"] + panel["height"], 690)
+        page.evaluate("window.__dispose()")
+        self.mount(page)
+        self.assertAlmostEqual(button.bounding_box()["y"], 50, delta=1)
+
     def open_panel(self, page):
         if not page.locator("#panel").is_visible():
             page.click("#open")

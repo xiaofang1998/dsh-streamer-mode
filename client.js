@@ -198,6 +198,7 @@ window.__ModuleLoader__.load({
         'button:hover,label:hover,summary:hover{background:var(--soft)}',
         'button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}',
         '#dock{position:fixed;right:14px;bottom:12px;z-index:900;display:flex;gap:4px;align-items:center}',
+        '#open{cursor:grab;touch-action:none;user-select:none}#open:active{cursor:grabbing}',
         '#dock button{box-shadow:0 2px 8px #15204514;border-radius:19px;font-weight:550}',
         '#dock svg{width:16px;height:16px;color:#557fff}',
         '#dock[data-state=live] #open{color:#087558;background:#e3f7ed;border-color:#b5e5cc}',
@@ -452,9 +453,25 @@ window.__ModuleLoader__.load({
         else text='已绑定当前会话，切换时先遮屏。'
         get('guardNote').textContent=text
       }
+      const dockKey='dsh.streamer-mode.dock.v1'
+      let point=null
+      try {
+        const p=JSON.parse(localStorage.getItem(dockKey))
+        if(Number.isFinite(p?.x)&&Number.isFinite(p?.y))point=p
+      } catch {}
       function position() {
         const dock=get('dock')
         const dockRect=dock.getBoundingClientRect()
+        if(point){
+          const x=Math.max(0,Math.min(point.x,innerWidth-dockRect.width))
+          const y=Math.max(0,Math.min(point.y,innerHeight-dockRect.height))
+          Object.assign(dock.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto'})
+          const below=y+dockRect.height+8, up=y>innerHeight-below
+          const right=Math.max(12,Math.min(innerWidth-x-dockRect.width,innerWidth-377))
+          Object.assign(get('panel').style,{right:right+'px',top:up?'auto':below+'px',
+            bottom:up?(innerHeight-y+8)+'px':'auto',maxHeight:Math.max(80,(up?y-8:innerHeight-below)-12)+'px'})
+          return
+        }
         const composer=document.querySelector('[data-composer-card],[data-composer-seat],[data-slot="conversation.composer"]')?.getBoundingClientRect()
         const overlap=composer && composer.right>innerWidth-dockRect.width-25 && composer.bottom>innerHeight-65
         const bottom=overlap ? Math.min(innerHeight-65,Math.max(12,innerHeight-composer.top+8)) : 12
@@ -1125,6 +1142,35 @@ window.__ModuleLoader__.load({
       knownSession=initialSession&&initialSession!==false?initialSession:null
 
       const listeners=new AbortController()
+      const handle=get('open')
+      handle.title='单击打开或关闭控制台，按住拖动调整位置'
+      let drag=null, dragged=false
+      handle.onpointerdown=e=>{
+        if(e.button!==0||!e.isPrimary)return
+        const rect=get('dock').getBoundingClientRect()
+        dragged=false
+        drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:rect.left,top:rect.top}
+        handle.setPointerCapture(e.pointerId)
+      }
+      handle.onpointermove=e=>{
+        if(drag?.id!==e.pointerId)return
+        const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+        if(!dragged&&Math.hypot(dx,dy)<5)return
+        dragged=true
+        point={x:drag.left+dx,y:drag.top+dy}
+        position()
+      }
+      handle.onpointerup=handle.onlostpointercapture=handle.onpointercancel=e=>{
+        if(drag?.id!==e.pointerId)return
+        drag=null
+        if(!dragged)return
+        const {left:x,top:y}=get('dock').getBoundingClientRect()
+        point={x,y}
+        try {localStorage.setItem(dockKey,JSON.stringify(point))} catch {}
+      }
+      handle.addEventListener('click',e=>{
+        if(dragged&&e.detail){e.stopImmediatePropagation();dragged=false}
+      },{capture:true,signal:listeners.signal})
       const opts={signal:listeners.signal,capture:true}
       document.addEventListener('pointerdown',e=>{if(!e.composedPath().includes(host))panel(false)},opts)
       window.addEventListener('keydown',e=>{
