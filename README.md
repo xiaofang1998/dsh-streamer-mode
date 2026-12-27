@@ -22,7 +22,7 @@ DeepSeek Harness 的只读观众窗口。主窗口照常操作，观众窗口同
 
 ## 安装
 
-前置：Windows x64、DSH Desktop（声明范围 `^0.2.2-rc.5 || ^0.3.0-rc.2`，本轮目标 0.3.0-rc.2）、Microsoft Edge WebView2 Runtime。
+前置：Windows x64、DSH Desktop（声明范围 `^0.2.2-rc.5 || ^0.3.0-rc.2 || ^0.4.0-rc.1`，桌面目标 0.3.0-rc.2；0.4.0-rc.1 只在隔离沙箱 CLI 中核对过加载与入口）、Microsoft Edge WebView2 Runtime。
 
 1. 先结束正在进行的观众窗口，并**完全退出 DSH Desktop**。
 2. 打开 DSH Desktop 的 **插件** 管理页：填入仓库地址 `https://github.com/xiaofang1998/dsh-streamer-mode`，或选择预构建 tgz；2.5.0-rc.1 的预构建包可从 [Releases](https://github.com/xiaofang1998/dsh-streamer-mode/releases) 获取，若还没有，可在固定提交上 `npm pack` 后安装生成的 tgz。
@@ -185,7 +185,7 @@ python tests/run_all.py
 
 ## 兼容性与回滚
 
-- 目标：DSH Desktop 0.3.0-rc.2，Windows x64，WebView2 Runtime。声明范围 `^0.2.2-rc.5 || ^0.3.0-rc.2` 是安装器范围；本轮真实环境是 0.3.0-rc.2。
+- 目标：DSH Desktop 0.3.0-rc.2，Windows x64，WebView2 Runtime。声明范围 `^0.2.2-rc.5 || ^0.3.0-rc.2 || ^0.4.0-rc.1` 是安装器范围；本轮真实环境是 0.3.0-rc.2。0.4.0-rc.1 只在隔离沙箱 CLI 中核对过加载与入口，未做真实桌面验收。
 - 已验证与未验证的边界、已测环境快照：[docs/compatibility.md](docs/compatibility.md)。
 - 回滚步骤、两种已验证的隔离回滚机制、回滚后的偏好状态：[docs/rollback.md](docs/rollback.md)。
 

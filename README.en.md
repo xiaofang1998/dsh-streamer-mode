@@ -22,7 +22,7 @@ Listed on [DSH Plugin Market](https://dsh-plugin.market/plugin/xiaofang1998/dsh-
 
 ## Install
 
-Requires Windows x64, DSH Desktop (declared range `^0.2.2-rc.5 || ^0.3.0-rc.2`; this round targets 0.3.0-rc.2) and Microsoft Edge WebView2 Runtime.
+Requires Windows x64, DSH Desktop (declared range `^0.2.2-rc.5 || ^0.3.0-rc.2 || ^0.4.0-rc.1`; the desktop target is 0.3.0-rc.2; 0.4.0-rc.1 was only checked for load and entry in the isolated CLI sandbox) and Microsoft Edge WebView2 Runtime.
 
 1. End any audience session and **fully quit DSH Desktop**.
 2. Open DSH Desktop's **Plugins** page: enter `https://github.com/xiaofang1998/dsh-streamer-mode`, or choose a prebuilt tgz. The 2.5.0-rc.1 tgz comes from [Releases](https://github.com/xiaofang1998/dsh-streamer-mode/releases); if it is not there yet, run `npm pack` at the pinned commit and install the generated tgz.
@@ -185,7 +185,7 @@ python tests/run_all.py
 
 ## Compatibility and rollback
 
-- Target: DSH Desktop 0.3.0-rc.2, Windows x64, WebView2 Runtime. The declared range `^0.2.2-rc.5 || ^0.3.0-rc.2` is an installer range; the real environment this round is 0.3.0-rc.2.
+- Target: DSH Desktop 0.3.0-rc.2, Windows x64, WebView2 Runtime. The declared range `^0.2.2-rc.5 || ^0.3.0-rc.2 || ^0.4.0-rc.1` is an installer range; the real environment this round is 0.3.0-rc.2. 0.4.0-rc.1 was only checked for load and entry in the isolated CLI sandbox, not on a real desktop.
 - Verified vs. unverified boundary and the measured environment: [docs/compatibility.en.md](docs/compatibility.en.md).
 - Rollback steps, the two verified isolated rollback mechanisms and preference leftovers: [docs/rollback.en.md](docs/rollback.en.md).
 

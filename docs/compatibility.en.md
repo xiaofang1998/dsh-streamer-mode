@@ -6,7 +6,7 @@ This page records the environments and host contracts DSH Streamer Mode 2.5.0-rc
 
 | Plugin | DSH Desktop | Status | Evidence / boundary |
 | --- | --- | --- | --- |
-| **2.5.0-rc.1** (`test` branch) | Target **0.3.0-rc.2**; `engines.dsh` keeps `^0.2.2-rc.5 \|\| ^0.3.0-rc.2` | Candidate. Synthetic-page and isolated-host automation passes; real DSH Desktop, OBS and meeting software have not been accepted | [Verification scope](verification.md) |
+| **2.5.0-rc.1** (`test` branch) | Target **0.3.0-rc.2**; `engines.dsh` is `^0.2.2-rc.5 \|\| ^0.3.0-rc.2 \|\| ^0.4.0-rc.1` | Candidate. Synthetic-page and isolated-host automation passes; real DSH Desktop, OBS and meeting software have not been accepted. 0.4.0-rc.1 was only checked for load and entry in the isolated CLI sandbox | [Verification scope](verification.md) |
 | 2.2.1-rc.1 (commit `1970826`) | 0.3.0-rc.2; keeps the 0.2.2-rc.5 claim | Previous baseline, used as the regression control | `git show 1970826`; old README |
 | 2.2.0 | 0.2.2-rc.5 | Previous stable release; not re-tested in this round | README shipped in the 2.2.0 package |
 | 2.1.1 and earlier | 0.2.2-rc.5 and earlier | Historical; outside this round | — |
