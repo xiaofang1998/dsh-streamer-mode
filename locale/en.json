@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Streamer mode",
+    "description": "Adds a Streamer mode panel at the lower right of DSH and a read-only viewer window for sharing a session during a stream or meeting. By default it hides sidebars, titles, drafts, images and attachments, reasoning and tool logs, and replaces common sensitive fields such as emails, phone numbers, IPs, URLs, local paths and tokens; your own sent questions and code remain visible by default. Includes freeze, a mask, a system-wide Ctrl+Shift+B blackout while the viewer window is open, 0/2/5-second delay protection, viewer font size and aspect ratio, pointer spotlight, local annotation, a pre-stream check and custom scenes. Hiding and drawing change only the displayed copy, not the original session. Extra blocked words and temporary hides stay in memory; presets and scenes are kept in browser local storage. On desktop, syncing the right-side web page sends screenshots of the visible page every 250 ms whose text is not automatically redacted; external previews, native menus, videos, canvases and popovers are not copied, rules cannot read text inside images and may miss values that were not fully emitted. Check the viewer window before sharing. Windows x64 with DSH Desktop and Microsoft Edge WebView2 Runtime only; real DSH Desktop, OBS and meeting apps have not yet been accepted."
+  }
+}

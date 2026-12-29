@@ -15,7 +15,9 @@
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
-    "./icon": "./icon.svg"
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
   },
   "dsh": {
     "bundle": {
@@ -41,6 +43,7 @@
     "index.js",
     "client.js",
     "icon.svg",
-    "cordis.patch.yml"
+    "cordis.patch.yml",
+    "locale/*.json"
   ]
 }
